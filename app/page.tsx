@@ -46,7 +46,7 @@ const Home = () => {
               <Link href="/auth/login">Sign In</Link>
             </Button>
             <Button variant="secondary" size="lg" asChild>
-              <Link href="/auth/login?register=true">Sign Up</Link>
+              <Link href="/auth/login?step=register">Sign Up</Link>
             </Button>
           </div>
         </>

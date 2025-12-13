@@ -16,6 +16,7 @@ import PasswordInput from '@/components/PasswordInput';
 import { authClient } from '@/lib/better-auth/auth-client';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useAuthContext } from '@/app/auth/login/_providers/AuthProvider';
 
 const signInSchema = z.object({
   email: z.email('Invalid Email Address'),
@@ -32,6 +33,8 @@ const SignInForm = () => {
     },
   });
 
+  const { setEmail: setVerifyEmail } = useAuthContext();
+
   const isSubmitting = form.formState.isSubmitting;
 
   async function onSubmit(data: z.infer<typeof signInSchema>) {
@@ -40,6 +43,12 @@ const SignInForm = () => {
         router.push('/');
       },
       onError: ({ error }) => {
+        if (error.code === 'EMAIL_NOT_VERIFIED') {
+          setVerifyEmail(data.email);
+          router.push('/auth/login?step=email-verification');
+          return;
+        }
+
         toast.error(error.message || 'Failed to sign in');
       },
     });

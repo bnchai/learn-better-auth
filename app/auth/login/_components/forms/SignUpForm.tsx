@@ -15,6 +15,7 @@ import PasswordInput from '@/components/PasswordInput';
 import { authClient } from '@/lib/better-auth/auth-client';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { useAuthContext } from '@/app/auth/login/_providers/AuthProvider';
 
 const signUpSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -33,12 +34,15 @@ const SignUpForm = () => {
     },
   });
 
+  const { setEmail: setVerifyEmail } = useAuthContext();
+
   const isSubmitting = form.formState.isSubmitting;
 
   async function onSubmit(data: z.infer<typeof signUpSchema>) {
     await authClient.signUp.email(data, {
       onSuccess: () => {
-        router.push('/');
+        setVerifyEmail(data.email);
+        router.replace('/auth/login?step=email-verification');
       },
       onError: ({ error }) => {
         toast.error(error.message || 'Failed to sign up');

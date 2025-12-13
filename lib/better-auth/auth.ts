@@ -4,6 +4,10 @@ import { db } from '@/drizzle/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
+import {
+  sendEmailVerificationEmail,
+  sendResetPasswordEmail,
+} from '@/lib/resend/emails/auth-email';
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -11,6 +15,17 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendResetPasswordEmail({ user, url });
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmailVerificationEmail({ user, url });
+    },
   },
   socialProviders: {
     github: {
