@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 
 const Home = () => {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, isRefetching } = authClient.useSession();
 
   const handleSignOut = () => {
     authClient.signOut({
@@ -18,7 +18,7 @@ const Home = () => {
     });
   };
 
-  if (isPending) {
+  if (isPending && !isRefetching) {
     return <div>Loading...</div>;
   }
 

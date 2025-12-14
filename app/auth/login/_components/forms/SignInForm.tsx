@@ -17,6 +17,7 @@ import { authClient } from '@/lib/better-auth/auth-client';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuthContext } from '@/app/auth/login/_providers/AuthProvider';
+import Link from 'next/link';
 
 const signInSchema = z.object({
   email: z.email('Invalid Email Address'),
@@ -87,8 +88,11 @@ const SignInForm = () => {
                   variant="link"
                   size="sm"
                   className="underline"
+                  asChild
                 >
-                  Forgot password?
+                  <Link href="/auth/login?step=forgot-password">
+                    Forgot password?
+                  </Link>
                 </Button>
               </FieldContent>
               <PasswordInput
