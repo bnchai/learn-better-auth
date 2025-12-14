@@ -2,11 +2,13 @@ import 'server-only';
 
 import { db } from '@/drizzle/db';
 import { betterAuth } from 'better-auth';
+import { createAuthMiddleware } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
 import {
   sendEmailVerificationEmail,
   sendResetPasswordEmail,
+  sendWelcomeEmail,
 } from '@/lib/resend/emails/auth-email';
 
 export const auth = betterAuth({
@@ -43,5 +45,19 @@ export const auth = betterAuth({
       enabled: true,
       maxAge: 60, // 1 minutes
     },
+  },
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (
+        ctx.path.startsWith('/sign-up') ||
+        ctx.path.startsWith('/verify-email')
+      ) {
+        const newSession = ctx.context.newSession;
+
+        if (newSession) {
+          await sendWelcomeEmail({ user: newSession.user });
+        }
+      }
+    }),
   },
 });
