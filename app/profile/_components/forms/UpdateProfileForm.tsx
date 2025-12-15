@@ -105,6 +105,7 @@ const UpdateProfileForm = ({
           type="submit"
           disabled={isSubmitting}
           onClick={form.handleSubmit(onSubmit)}
+          className="w-fit"
         >
           Update Profile
         </Button>

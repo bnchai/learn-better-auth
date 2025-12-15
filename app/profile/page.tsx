@@ -1,4 +1,8 @@
+import AccountsTab from '@/app/profile/_components/AccountsTab';
+import DangerTab from '@/app/profile/_components/DangerTab';
 import ProfileTab from '@/app/profile/_components/ProfileTab';
+import SecurityTab from '@/app/profile/_components/SecurityTab';
+import SessionsTab from '@/app/profile/_components/SessionsTab';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -49,7 +53,7 @@ const ProfilePage = async () => {
         </div>
       </div>
 
-      <Tabs defaultValue="profile">
+      <Tabs defaultValue="profile" className="*:data-[state=inactive]:hidden">
         <TabsList className="w-full">
           <TabsTrigger value="profile">
             <UserIcon />
@@ -75,10 +79,18 @@ const ProfilePage = async () => {
         <TabsContent value="profile">
           <ProfileTab user={session.user} />
         </TabsContent>
-        <TabsContent value="security">Security</TabsContent>
-        <TabsContent value="sessions">Session</TabsContent>
-        <TabsContent value="accounts">Account</TabsContent>
-        <TabsContent value="danger">Danger</TabsContent>
+        <TabsContent value="security" forceMount>
+          <SecurityTab user={session.user} />
+        </TabsContent>
+        <TabsContent value="sessions">
+          <SessionsTab />
+        </TabsContent>
+        <TabsContent value="accounts">
+          <AccountsTab />
+        </TabsContent>
+        <TabsContent value="danger">
+          <DangerTab />
+        </TabsContent>
       </Tabs>
     </main>
   );

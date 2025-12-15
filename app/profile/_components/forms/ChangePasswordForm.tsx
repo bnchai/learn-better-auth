@@ -21,7 +21,7 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(8, 'Password should be at least 8 characters'),
 });
 
-const ChangePasswordForm = () => {
+const ChangePasswordForm = ({ className }: { className?: string }) => {
   const form = useForm<z.infer<typeof changePasswordSchema>>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: {
@@ -45,7 +45,7 @@ const ChangePasswordForm = () => {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)}>
+    <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
       <FieldGroup>
         <Controller
           name="currentPassword"
@@ -80,7 +80,7 @@ const ChangePasswordForm = () => {
           )}
         />
 
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} className="w-fit">
           Change Password
         </Button>
       </FieldGroup>

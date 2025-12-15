@@ -8,7 +8,7 @@ const ProfileTab = ({ user }: { user: User }) => {
   return (
     <Card>
       <CardContent>
-        <UpdateProfileForm user={user} className="max-w-lg mx-auto" />
+        <UpdateProfileForm user={user} className="max-w-lg" />
       </CardContent>
     </Card>
   );
