@@ -14,6 +14,12 @@ export const auth = betterAuth({
     provider: 'pg',
   }),
   user: {
+    changeEmail: {
+      enabled: true,
+      // sendChangeEmailConfirmation: async ({ user, url }) => {
+      //   await sendEmailVerificationEmail({ user, url, type: 'change-email' });
+      // },
+    },
     additionalFields: {
       birthday: {
         type: 'date',
@@ -32,7 +38,11 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendEmailVerificationEmail({ user, url });
+      await sendEmailVerificationEmail({
+        user,
+        url,
+        type: user.emailVerified ? 'change-email' : 'sign-up',
+      });
     },
   },
   socialProviders: {
@@ -72,3 +82,5 @@ export const auth = betterAuth({
     }),
   },
 });
+
+export type User = typeof auth.$Infer.Session.user;

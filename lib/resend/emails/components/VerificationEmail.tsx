@@ -1,6 +1,26 @@
 import { User } from 'better-auth';
 
-const VerificationEmail = ({ user, url }: { user: User; url: string }) => {
+export type VerifyEmailType = 'sign-up' | 'change-email';
+
+const VerificationEmail = ({
+  user,
+  url,
+  type = 'sign-up',
+}: {
+  user: User;
+  url: string;
+  type?: VerifyEmailType;
+}) => {
+  const verifyTitle: Record<VerifyEmailType, string> = {
+    'sign-up': 'Verify Your Email',
+    'change-email': 'Change Email Confirmation',
+  };
+
+  const verifyMessage: Record<VerifyEmailType, string> = {
+    'sign-up': 'Thank you for signing up!',
+    'change-email': `Email change verification for account: ${user.name}.`,
+  };
+
   return (
     <div
       style={{
@@ -9,12 +29,10 @@ const VerificationEmail = ({ user, url }: { user: User; url: string }) => {
         margin: '0 auto',
       }}
     >
-      <h2 style={{ color: '#333' }}>Verify Your Email</h2>
+      <h2 style={{ color: '#333' }}>{verifyTitle[type]}</h2>
       <p>Hello {user.name},</p>
-      <p>
-        Thank you for signing up! Please verify your email address by clicking
-        the button below:
-      </p>
+      <p>{verifyMessage[type]}</p>
+      <p>Please verify your email address by clicking the button below:</p>
       <a
         href={url}
         style={{

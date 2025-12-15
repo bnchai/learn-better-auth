@@ -5,3 +5,5 @@ import { auth } from '@/lib/better-auth/auth';
 export const authClient = createAuthClient({
   plugins: [inferAdditionalFields<typeof auth>()],
 });
+
+export type User = typeof authClient.$Infer.Session.user;
