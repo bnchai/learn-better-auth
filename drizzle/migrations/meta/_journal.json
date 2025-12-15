@@ -15,6 +15,27 @@
       "when": 1765352406158,
       "tag": "0001_noisy_rattler",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1765783224541,
+      "tag": "0002_uneven_slapstick",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1765783240938,
+      "tag": "0003_absurd_lightspeed",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1765784348816,
+      "tag": "0004_mysterious_sugar_man",
+      "breakpoints": true
     }
   ]
 }

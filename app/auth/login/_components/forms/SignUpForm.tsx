@@ -16,11 +16,13 @@ import { authClient } from '@/lib/better-auth/auth-client';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuthContext } from '@/app/auth/login/_providers/AuthProvider';
+import { DatePicker } from '@/components/DatePicker';
 
 const signUpSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.email('Invalid Email Address'),
   password: z.string().min(8, 'Password should be at least 8 characters'),
+  birthday: z.date('Birthday is required'),
 });
 
 const SignUpForm = () => {
@@ -96,6 +98,22 @@ const SignUpForm = () => {
                 {...field}
                 id={field.name}
                 placeholder="Password"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+        <Controller
+          name="birthday"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>Birthday</FieldLabel>
+              <DatePicker
+                disabled={field.disabled}
+                value={field.value}
+                onChange={field.onChange}
                 aria-invalid={fieldState.invalid}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

@@ -12,6 +12,9 @@ export const user = pgTable("user", {
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
+  birthday: timestamp("birthday", {
+    withTimezone: true // timestampz
+  }),
 });
 
 export const session = pgTable(

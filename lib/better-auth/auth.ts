@@ -1,5 +1,3 @@
-import 'server-only';
-
 import { db } from '@/drizzle/db';
 import { betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
@@ -15,6 +13,14 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: 'pg',
   }),
+  user: {
+    additionalFields: {
+      birthday: {
+        type: 'date',
+        // required: true,
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -33,6 +39,11 @@ export const auth = betterAuth({
     github: {
       clientId: process.env.GITHUB_CLIENT_ID!,
       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      // mapProfileToUser: (profile) => {
+      //   return {
+      //     foo: profile.bar
+      //   };
+      // },
     },
     discord: {
       clientId: process.env.DISCORD_CLIENT_ID!,
