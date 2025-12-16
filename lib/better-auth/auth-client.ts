@@ -7,3 +7,4 @@ export const authClient = createAuthClient({
 });
 
 export type User = typeof authClient.$Infer.Session.user;
+export type Session = typeof authClient.$Infer.Session.session;

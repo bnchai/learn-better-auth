@@ -1,6 +1,7 @@
 'use client';
 
 import ChangePasswordForm from '@/app/profile/_components/forms/ChangePasswordForm';
+import LoadingTab from '@/app/profile/_components/LoadingTab';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -10,7 +11,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { authClient, User } from '@/lib/better-auth/auth-client';
-import { Loader2Icon } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -72,13 +72,7 @@ const SecurityTab = ({ user }: { user: User }) => {
   };
 
   if (isLoading) {
-    return (
-      <Card>
-        <CardContent className="flex items-center justify-center">
-          <Loader2Icon className="size-8 animate-spin text-muted-foreground" />
-        </CardContent>
-      </Card>
-    );
+    return <LoadingTab />;
   }
 
   if (isError) {

@@ -1,5 +1,6 @@
 import AccountsTab from '@/app/profile/_components/AccountsTab';
 import DangerTab from '@/app/profile/_components/DangerTab';
+import LoadingTab from '@/app/profile/_components/LoadingTab';
 import ProfileTab from '@/app/profile/_components/ProfileTab';
 import SecurityTab from '@/app/profile/_components/SecurityTab';
 import SessionsTab from '@/app/profile/_components/SessionsTab';
@@ -19,6 +20,7 @@ import {
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 
 const ProfilePage = async () => {
   const session = await auth.api.getSession({
@@ -83,7 +85,9 @@ const ProfilePage = async () => {
           <SecurityTab user={session.user} />
         </TabsContent>
         <TabsContent value="sessions">
-          <SessionsTab />
+          <Suspense fallback={<LoadingTab />}>
+            <SessionsTab currentSession={session.session} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="accounts">
           <AccountsTab />
