@@ -20,6 +20,9 @@ export const auth = betterAuth({
       //   await sendEmailVerificationEmail({ user, url, type: 'change-email' });
       // },
     },
+    deleteUser: {
+      enabled: true,
+    },
     additionalFields: {
       birthday: {
         type: 'date',
