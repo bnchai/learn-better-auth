@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { auth } from '@/lib/better-auth/auth';
+import AuthErrorToast from '@/lib/better-auth/components/AuthErrorToast';
 import { getShortName } from '@/lib/utils';
 import {
   ArrowLeftIcon,
@@ -20,7 +21,7 @@ import {
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Suspense } from 'react';
+import { ReactNode, Suspense } from 'react';
 
 const ProfilePage = async () => {
   const session = await auth.api.getSession({
@@ -31,6 +32,7 @@ const ProfilePage = async () => {
 
   return (
     <main className="max-w-4xl mx-auto my-6 px-4">
+      <AuthErrorToast />
       <div className="mb-8">
         <Link href="/" className="inline-flex items-center gap-2">
           <ArrowLeftIcon className="size-4" />
@@ -85,12 +87,14 @@ const ProfilePage = async () => {
           <SecurityTab user={session.user} />
         </TabsContent>
         <TabsContent value="sessions">
-          <Suspense fallback={<LoadingTab />}>
+          <SuspenseTab>
             <SessionsTab currentSession={session.session} />
-          </Suspense>
+          </SuspenseTab>
         </TabsContent>
         <TabsContent value="accounts">
-          <AccountsTab />
+          <SuspenseTab>
+            <AccountsTab />
+          </SuspenseTab>
         </TabsContent>
         <TabsContent value="danger">
           <DangerTab />
@@ -98,6 +102,10 @@ const ProfilePage = async () => {
       </Tabs>
     </main>
   );
+};
+
+const SuspenseTab = ({ children }: { children: ReactNode }) => {
+  return <Suspense fallback={<LoadingTab />}>{children}</Suspense>;
 };
 
 export default ProfilePage;
