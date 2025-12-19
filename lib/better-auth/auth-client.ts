@@ -6,7 +6,14 @@ import {
 import { auth } from '@/lib/better-auth/auth';
 
 export const authClient = createAuthClient({
-  plugins: [inferAdditionalFields<typeof auth>(), twoFactorClient()],
+  plugins: [
+    inferAdditionalFields<typeof auth>(),
+    twoFactorClient({
+      onTwoFactorRedirect: () => {
+        window.location.href = '/auth/2fa';
+      },
+    }),
+  ],
 });
 
 export type User = typeof authClient.$Infer.Session.user;

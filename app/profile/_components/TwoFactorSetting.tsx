@@ -1,12 +1,13 @@
 'use client';
 
+import { TotpVerifyForm } from '@/app/auth/2fa/_components/TotpVerifyForm';
 import {
-  TotpVerifyForm,
   TwoFactorEnableForm,
   TwoFactorEnableResponse,
-} from '@/app/profile/_components/forms/TwoFactorEnableForm';
+} from '@/app/auth/2fa/_components/TwoFactorEnableForm';
 import { Button } from '@/components/ui/button';
 import { User } from '@/lib/better-auth/auth-client';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import QRCode from 'react-qr-code';
 
@@ -20,6 +21,7 @@ type EnableState =
     };
 
 const TwoFactorSetting = ({ user }: { user: User }) => {
+  const router = useRouter();
   const [step, setStep] = useState<EnableState>({
     name: 'enable-setting',
   });
@@ -34,6 +36,7 @@ const TwoFactorSetting = ({ user }: { user: User }) => {
         <TotpVerifyForm
           onVerifySuccess={() => {
             setStep({ name: 'enable-success', data: step.data });
+            router.refresh();
           }}
           className="max-w-lg"
         />
