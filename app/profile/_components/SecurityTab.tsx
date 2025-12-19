@@ -2,6 +2,8 @@
 
 import ChangePasswordForm from '@/app/profile/_components/forms/ChangePasswordForm';
 import LoadingTab from '@/app/profile/_components/LoadingTab';
+import TwoFactorSetting from '@/app/profile/_components/TwoFactorSetting';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -19,6 +21,8 @@ const SecurityTab = ({ user }: { user: User }) => {
   const [isPasswordResetSent, setIsPasswordResetSent] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
+
+  const isTwoFactorEnabled = user.twoFactorEnabled ?? false;
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -117,6 +121,20 @@ const SecurityTab = ({ user }: { user: User }) => {
             >
               {isPasswordResetSent ? 'Email Sent' : 'Send Password Reset Email'}
             </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {hasPasswordAccount && (
+        <Card>
+          <CardHeader className="flex items-center justify-between gap-2">
+            <CardTitle>Two-Factor Authentication</CardTitle>
+            <Badge variant={isTwoFactorEnabled ? 'default' : 'secondary'}>
+              {isTwoFactorEnabled ? 'Enabled' : 'Disabled'}
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            <TwoFactorSetting user={user} />
           </CardContent>
         </Card>
       )}

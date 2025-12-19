@@ -1,4 +1,5 @@
 import { db } from '@/drizzle/db';
+import { twoFactor } from 'better-auth/plugins';
 import { betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -10,6 +11,7 @@ import {
 } from '@/lib/resend/emails/auth-email';
 
 export const auth = betterAuth({
+  appName: 'Learn BetterAuth',
   database: drizzleAdapter(db, {
     provider: 'pg',
   }),
@@ -63,7 +65,7 @@ export const auth = betterAuth({
       clientSecret: process.env.DISCORD_CLIENT_SECRET!,
     },
   },
-  plugins: [nextCookies()],
+  plugins: [nextCookies(), twoFactor()],
   session: {
     cookieCache: {
       enabled: true,
