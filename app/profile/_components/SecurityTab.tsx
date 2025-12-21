@@ -1,7 +1,8 @@
 'use client';
 
 import ChangePasswordForm from '@/app/profile/_components/forms/ChangePasswordForm';
-import LoadingTab from '@/app/profile/_components/LoadingTab';
+import LoadingCard from '@/app/profile/_components/LoadingCard';
+import PasskeysSettingSection from '@/app/profile/_components/PasskeysSettingSection';
 import TwoFactorSetting from '@/app/profile/_components/TwoFactorSetting';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ const SecurityTab = ({ user }: { user: User }) => {
 
   const isTwoFactorEnabled = user.twoFactorEnabled ?? false;
 
-  const fetchData = async () => {
+  const fetchAccounts = async () => {
     setIsLoading(true);
 
     try {
@@ -40,9 +41,10 @@ const SecurityTab = ({ user }: { user: User }) => {
       );
 
       setHasPasswordAccount(hasPasswordAccount);
+      setIsError(false);
     } catch (error) {
       console.error(error);
-      toast.error('Failed to load data');
+      toast.error('Failed to load accounts');
       setIsError(true);
     } finally {
       setIsLoading(false);
@@ -50,7 +52,7 @@ const SecurityTab = ({ user }: { user: User }) => {
   };
 
   useEffect(() => {
-    fetchData();
+    fetchAccounts();
   }, []);
 
   const [isResettingPassword, startResettingPassword] = useTransition();
@@ -76,7 +78,7 @@ const SecurityTab = ({ user }: { user: User }) => {
   };
 
   if (isLoading) {
-    return <LoadingTab />;
+    return <LoadingCard className="min-h-[50vh]" />;
   }
 
   if (isError) {
@@ -84,7 +86,7 @@ const SecurityTab = ({ user }: { user: User }) => {
       <Card>
         <CardContent className="flex flex-col items-center justify-center gap-4">
           <p>Something went wrong</p>
-          <Button variant="outline" onClick={fetchData}>
+          <Button variant="outline" onClick={fetchAccounts}>
             Refresh
           </Button>
         </CardContent>
@@ -138,6 +140,8 @@ const SecurityTab = ({ user }: { user: User }) => {
           </CardContent>
         </Card>
       )}
+
+      <PasskeysSettingSection />
     </div>
   );
 };

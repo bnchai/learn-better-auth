@@ -43,6 +43,13 @@
       "when": 1766127097899,
       "tag": "0005_lowly_yellowjacket",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1766214897793,
+      "tag": "0006_breezy_scorpion",
+      "breakpoints": true
     }
   ]
 }

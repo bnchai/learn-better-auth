@@ -1,6 +1,6 @@
 import AccountsTab from '@/app/profile/_components/AccountsTab';
 import DangerTab from '@/app/profile/_components/DangerTab';
-import LoadingTab from '@/app/profile/_components/LoadingTab';
+import LoadingCard from '@/app/profile/_components/LoadingCard';
 import ProfileTab from '@/app/profile/_components/ProfileTab';
 import SecurityTab from '@/app/profile/_components/SecurityTab';
 import SessionsTab from '@/app/profile/_components/SessionsTab';
@@ -105,7 +105,11 @@ const ProfilePage = async () => {
 };
 
 const SuspenseTab = ({ children }: { children: ReactNode }) => {
-  return <Suspense fallback={<LoadingTab />}>{children}</Suspense>;
+  return (
+    <Suspense fallback={<LoadingCard className="min-h-[50vh]" />}>
+      {children}
+    </Suspense>
+  );
 };
 
 export default ProfilePage;
