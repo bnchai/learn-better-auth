@@ -1,4 +1,7 @@
+'use client';
+
 import SignInForm from '@/app/auth/login/_components/forms/SignInForm';
+import PasskeyButton from '@/app/auth/login/_components/PasskeyButton';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -13,11 +16,6 @@ import { SiGithub, SiDiscord } from 'react-icons/si';
 import { toast } from 'sonner';
 
 const SignInTab = () => {
-  async function handleUsePasskey() {
-    // TODO: handlePasskey
-    console.log('handleUsePasskey');
-  }
-
   async function handleOAuthSignIn(provider: 'github' | 'discord') {
     await authClient.signIn.social(
       {
@@ -40,9 +38,7 @@ const SignInTab = () => {
       </CardHeader>
       <CardContent className="grid gap-4">
         <SignInForm />
-        <Button variant="outline" onClick={handleUsePasskey}>
-          Use Passkey
-        </Button>
+        <PasskeyButton />
       </CardContent>
       <Separator />
       <CardFooter>
