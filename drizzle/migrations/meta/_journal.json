@@ -50,6 +50,13 @@
       "when": 1766214897793,
       "tag": "0006_breezy_scorpion",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1766724355135,
+      "tag": "0007_small_korath",
+      "breakpoints": true
     }
   ]
 }

@@ -32,9 +32,9 @@ const LogInPage = () => {
   const step = searchParams.get('step') ?? 'sign-in';
   const isError = searchParams.has('error');
 
-  const { data: session, isPending, isRefetching } = authClient.useSession();
-  const isInitialLoading = isPending && !isRefetching;
+  const { data: session, isPending } = authClient.useSession();
 
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [displayTab, setDisplayTab] = useState<AuthTab>(() => getTab(step));
   const [prevStep, setPrevStep] = useState(step);
 
@@ -42,6 +42,14 @@ const LogInPage = () => {
     setDisplayTab(getTab(step));
     setPrevStep(step);
   }
+
+  useEffect(() => {
+    if (isInitialLoading && !isPending) {
+      setIsInitialLoading(false);
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPending]);
 
   useEffect(() => {
     if (session) router.push('/');

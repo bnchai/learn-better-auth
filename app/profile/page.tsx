@@ -50,8 +50,7 @@ const ProfilePage = async () => {
         <div>
           <div className="flex items-center gap-4">
             <h2 className="text-3xl font-bold">{session.user.name}</h2>
-            {/* TODO: user role */}
-            <Badge>{'user'}</Badge>
+            <Badge>{session.user.role}</Badge>
           </div>
           <p className="text-muted-foreground">{session.user.email}</p>
         </div>
