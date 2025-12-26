@@ -6,6 +6,7 @@ import {
 } from 'better-auth/client/plugins';
 import { passkeyClient } from '@better-auth/passkey/client';
 import { auth } from '@/lib/better-auth/auth';
+import { ac, admin, user } from '@/lib/better-auth/permissions';
 
 export const authClient = createAuthClient({
   plugins: [
@@ -16,7 +17,13 @@ export const authClient = createAuthClient({
       },
     }),
     passkeyClient(),
-    adminClient(),
+    adminClient({
+      ac,
+      roles: {
+        user,
+        admin,
+      },
+    }),
   ],
 });
 

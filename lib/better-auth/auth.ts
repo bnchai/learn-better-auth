@@ -1,5 +1,5 @@
 import { db } from '@/drizzle/db';
-import { admin, twoFactor } from 'better-auth/plugins';
+import { admin as adminPlugin, twoFactor } from 'better-auth/plugins';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
@@ -10,6 +10,7 @@ import {
   sendResetPasswordEmail,
   sendWelcomeEmail,
 } from '@/lib/resend/emails/auth-email';
+import { ac, admin, user } from '@/lib/better-auth/permissions';
 
 export const auth = betterAuth({
   appName: 'Learn BetterAuth',
@@ -70,8 +71,12 @@ export const auth = betterAuth({
     nextCookies(),
     twoFactor(),
     passkey(),
-    admin({
-      // defaultRole: 'user',
+    adminPlugin({
+      ac,
+      roles: {
+        user,
+        admin,
+      },
     }),
   ],
   session: {
