@@ -1,5 +1,9 @@
 import { db } from '@/drizzle/db';
-import { admin as adminPlugin, twoFactor } from 'better-auth/plugins';
+import {
+  admin as adminPlugin,
+  organization,
+  twoFactor,
+} from 'better-auth/plugins';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
@@ -11,6 +15,8 @@ import {
   sendWelcomeEmail,
 } from '@/lib/resend/emails/auth-email';
 import { ac, admin, user } from '@/lib/better-auth/permissions';
+import { desc, eq } from 'drizzle-orm';
+import { member as memberTable } from '@/drizzle/schema';
 
 export const auth = betterAuth({
   appName: 'Learn BetterAuth',
@@ -78,6 +84,7 @@ export const auth = betterAuth({
         admin,
       },
     }),
+    organization(),
   ],
   session: {
     cookieCache: {
@@ -98,6 +105,28 @@ export const auth = betterAuth({
         }
       }
     }),
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const member = await db.query.member.findFirst({
+            columns: {
+              organizationId: true,
+            },
+            where: eq(memberTable.userId, session.userId),
+            orderBy: [desc(memberTable.createdAt)],
+          });
+
+          return {
+            data: {
+              ...session,
+              activeOrganizationId: member?.organizationId,
+            },
+          };
+        },
+      },
+    },
   },
 });
 

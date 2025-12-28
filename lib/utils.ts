@@ -1,6 +1,6 @@
+import { nanoid } from 'nanoid';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { UAParser } from 'ua-parser-js';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -26,4 +26,21 @@ export const getBrowserNameByUA = (userAgent?: UAParser.IResult | null) => {
   if (!osName) return browserName;
 
   return `${browserName}, ${osName}`;
+};
+
+export const createSlug = (
+  name: string,
+  options?: {
+    randomId?: boolean;
+  }
+) => {
+  const { randomId = true } = options ?? {};
+
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-');
+
+  if (randomId) return `${slug}-${nanoid(10)}`;
+  return slug;
 };

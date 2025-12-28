@@ -3,6 +3,7 @@ import {
   inferAdditionalFields,
   twoFactorClient,
   adminClient,
+  organizationClient,
 } from 'better-auth/client/plugins';
 import { passkeyClient } from '@better-auth/passkey/client';
 import { auth } from '@/lib/better-auth/auth';
@@ -24,6 +25,7 @@ export const authClient = createAuthClient({
         admin,
       },
     }),
+    organizationClient(),
   ],
 });
 

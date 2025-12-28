@@ -59,6 +59,9 @@ const Home = () => {
                 <Link href="/admin">Admin</Link>
               </Button>
             )}
+            <Button variant="outline" size="lg" asChild>
+              <Link href="/organization">Organization</Link>
+            </Button>
             <Button variant="destructive" size="lg" onClick={handleSignOut}>
               Sign Out
             </Button>
