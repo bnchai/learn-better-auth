@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 import ImpersonationIndicator from '@/lib/better-auth/components/ImpersonationIndicator';
+import Providers from '@/app/providers';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -29,9 +30,11 @@ export default function RootLayout({
       <body
         className={`dark ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ImpersonationIndicator />
-        {children}
-        <Toaster position="top-center" />
+        <Providers>
+          <ImpersonationIndicator />
+          {children}
+          <Toaster position="top-center" />
+        </Providers>
       </body>
     </html>
   );
