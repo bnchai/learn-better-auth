@@ -17,6 +17,7 @@ import {
 import { ac, admin, user } from '@/lib/better-auth/permissions';
 import { desc, eq } from 'drizzle-orm';
 import { member as memberTable } from '@/drizzle/schema';
+import { sendOrganizationInviteEmail } from '@/lib/resend/emails/organization-email';
 
 export const auth = betterAuth({
   appName: 'Learn BetterAuth',
@@ -84,7 +85,11 @@ export const auth = betterAuth({
         admin,
       },
     }),
-    organization(),
+    organization({
+      sendInvitationEmail: async (data) => {
+        await sendOrganizationInviteEmail(data);
+      },
+    }),
   ],
   session: {
     cookieCache: {
