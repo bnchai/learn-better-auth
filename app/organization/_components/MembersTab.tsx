@@ -22,11 +22,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { authClient } from '@/lib/better-auth/auth-client';
-import { delay } from '@/lib/timer';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { User } from 'better-auth';
 import { Member } from 'better-auth/plugins';
 import { Trash2Icon } from 'lucide-react';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 type MemberWithUser = Member & {
@@ -35,66 +35,50 @@ type MemberWithUser = Member & {
 
 const MembersTab = ({ organizationId }: { organizationId?: string | null }) => {
   const [isClient, setIsClient] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
-  const [members, setMembers] = useState<MemberWithUser[]>();
-  const [fetchId, setFetchId] = useState(0);
+
+  const { data: userRole } = useQuery({
+    queryKey: ['organization-role', organizationId],
+    queryFn: async () => {
+      const { role } = await authClient.organization.getActiveMember({
+        fetchOptions: {
+          throw: true,
+        },
+      });
+
+      return role;
+    },
+    enabled: !!organizationId,
+  });
+
+  const {
+    isLoading,
+    isError,
+    data: members,
+    refetch,
+  } = useQuery({
+    queryKey: ['organizations', organizationId, 'members'],
+    queryFn: () => {
+      if (!organizationId) return;
+      return authClient.organization.listMembers(
+        {
+          query: {
+            organizationId,
+            limit: 100,
+            offset: 0,
+            sortBy: 'createdAt',
+            sortDirection: 'desc',
+          },
+        },
+        { throw: true }
+      );
+    },
+    enabled: !!organizationId,
+  });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsClient(true);
   }, []);
-
-  useEffect(() => {
-    if (!organizationId) return;
-
-    let ignore = false;
-    const controller = new AbortController();
-    const signal = controller.signal;
-
-    const fetchMembers = async (organizationId: string) => {
-      setIsLoading(true);
-      setIsError(false);
-      setMembers(undefined);
-
-      const wait = delay(500, { signal });
-
-      try {
-        const data = await authClient.organization.listMembers(
-          {
-            query: {
-              organizationId,
-              limit: 100,
-              offset: 0,
-              sortBy: 'createdAt',
-              sortDirection: 'desc',
-            },
-          },
-          { throw: true, signal }
-        );
-
-        await wait;
-        if (!ignore) {
-          setMembers(data?.members);
-        }
-      } catch (error) {
-        if (!ignore) {
-          console.error(error);
-          setIsError(true);
-        }
-      } finally {
-        if (!ignore) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchMembers(organizationId);
-
-    return () => {
-      ignore = true;
-      controller.abort();
-    };
-  }, [organizationId, fetchId]);
 
   if (!isClient) return null;
   if (organizationId === null)
@@ -120,10 +104,7 @@ const MembersTab = ({ organizationId }: { organizationId?: string | null }) => {
             <p className="text-center text-muted-foreground">
               Something went wrong
             </p>
-            <Button
-              variant="outline"
-              onClick={() => setFetchId((prev) => prev + 1)}
-            >
+            <Button variant="outline" onClick={() => refetch()}>
               Refresh
             </Button>
           </div>
@@ -140,11 +121,12 @@ const MembersTab = ({ organizationId }: { organizationId?: string | null }) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {members?.map((member) => (
+              {members.members.map((member) => (
                 <MemberRow
                   key={member.id}
                   organizationId={organizationId}
                   member={member}
+                  userRole={userRole}
                 />
               ))}
             </TableBody>
@@ -158,11 +140,16 @@ const MembersTab = ({ organizationId }: { organizationId?: string | null }) => {
 const MemberRow = ({
   member,
   organizationId,
+  userRole,
 }: {
   member: MemberWithUser;
   organizationId: string;
+  userRole?: 'member' | 'admin' | 'owner';
 }) => {
+  const { data: session } = authClient.useSession();
   const isAdmin = ['admin', 'owner'].includes(member.role);
+
+  const canManageUser = userRole === 'admin' || userRole === 'owner';
 
   return (
     <TableRow>
@@ -172,12 +159,16 @@ const MemberRow = ({
         <Badge variant={isAdmin ? 'default' : 'secondary'}>{member.role}</Badge>
       </TableCell>
       <TableCell>
-        <div className="flex items-center gap-2">
-          <DeleteMemberButton
-            organizationId={organizationId}
-            memberId={member.id}
-          />
-        </div>
+        {canManageUser && (
+          <div className="flex items-center gap-2">
+            {member.userId !== session?.user.id && (
+              <DeleteMemberButton
+                organizationId={organizationId}
+                memberId={member.id}
+              />
+            )}
+          </div>
+        )}
       </TableCell>
     </TableRow>
   );
@@ -190,27 +181,33 @@ const DeleteMemberButton = ({
   memberId: string;
   organizationId: string;
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const queryClient = useQueryClient();
 
-  const handleDeleteMember = () => {
-    startTransition(async () => {
-      await authClient.organization.removeMember(
+  const { mutate, isPending } = useMutation({
+    mutationFn: () => {
+      return authClient.organization.removeMember(
         {
           memberIdOrEmail: memberId,
           organizationId,
         },
         {
-          onSuccess: () => {
-            toast.success('Delete member successfully');
-          },
-          onError: () => {
-            toast.error('Failed to delete member');
-          },
+          throw: true,
         }
       );
-    });
-  };
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['organizations', organizationId, 'members'],
+        exact: true,
+      });
+      toast.success('Delete member successfully');
+    },
+    onError: () => {
+      toast.error('Failed to delete member');
+    },
+  });
+
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <AlertDialog open={isOpen} onOpenChange={(o) => setIsOpen(o)}>
@@ -236,7 +233,7 @@ const DeleteMemberButton = ({
           <Button
             variant="destructive"
             disabled={isPending}
-            onClick={handleDeleteMember}
+            onClick={() => mutate()}
             className="dark:hover:bg-destructive/80"
           >
             Delete
